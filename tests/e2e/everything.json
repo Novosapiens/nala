@@ -4,8 +4,8 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:ci-main --remote_upload_local_results",
-        "common:ci-pr --noremote_upload_local_results"
+        "common:nala-ci-main --remote_upload_local_results",
+        "common:nala-ci-pr --noremote_upload_local_results"
       ],
       "group": "Cache",
       "name": "main-writes-cache",
@@ -19,9 +19,9 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:ci-main --disk_cache=/tmp/nala-everything/main",
-        "common:ci-pr --disk_cache=/tmp/nala-everything/pr",
-        "common:remote --disk_cache="
+        "common:nala-ci-main --disk_cache=/tmp/nala-everything/main",
+        "common:nala-ci-pr --disk_cache=/tmp/nala-everything/pr",
+        "common:nala-remote --disk_cache="
       ],
       "group": "Cache",
       "name": "disk-cache",
@@ -35,15 +35,27 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:ci --experimental_disk_cache_gc_max_size=2G",
-        "common:ci --experimental_disk_cache_gc_idle_delay=5s"
+        "common:nala-ci --experimental_disk_cache_gc_max_size=10G",
+        "common:nala-ci --experimental_disk_cache_gc_idle_delay=5s"
       ],
       "group": "Cache",
       "name": "disk-cache-limit",
       "state": "on",
       "ticket": "",
-      "value": "2G",
+      "value": "10G",
       "what": "Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [],
+      "group": "Cache",
+      "name": "pr-starts-from-main",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Writes a script that CI runs before a pull request's Bazel. It copies what main's disk cache has and the pull requests' lacks, so a pull request's first run doesn't build it all again. Nothing goes from a pull request to main. It does nothing for a remote cache.",
       "why": ""
     },
     {
@@ -65,7 +77,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --test_env=CI_IMAGE"
+        "common:nala-ci --test_env=CI_IMAGE"
       ],
       "group": "Cache",
       "name": "image-in-key",
@@ -79,8 +91,8 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:remote --remote_download_outputs=minimal",
-        "common:remote --remote_download_regex=.*/testlogs/.*/test[.]xml$"
+        "common:nala-remote --remote_download_outputs=minimal",
+        "common:nala-remote --remote_download_regex=.*/testlogs/.*/test[.]xml$"
       ],
       "group": "Cache",
       "name": "fetch-less",
@@ -94,7 +106,7 @@
       "default": "off",
       "evidence": "Measured over 2 hours on one project with BuildBuddy, 2026-12-24: downloads were 62% of their raw size without it and 65% with it.",
       "flags": [
-        "common:remote --remote_cache_compression"
+        "common:nala-remote --remote_cache_compression"
       ],
       "group": "Cache",
       "name": "compression",
@@ -108,7 +120,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:remote --remote_executor=grpc://127.0.0.1:1"
+        "common:nala-remote --remote_executor=grpc://127.0.0.1:1"
       ],
       "group": "Remote machines",
       "name": "remote-run",
@@ -122,7 +134,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:remote --jobs=5"
+        "common:nala-remote --jobs=5"
       ],
       "group": "Remote machines",
       "name": "remote-jobs",
@@ -136,9 +148,9 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:remote --spawn_strategy=remote",
-        "common:remote --strategy=TestRunner=remote",
-        "common:remote --noremote_local_fallback"
+        "common:nala-remote --spawn_strategy=remote",
+        "common:nala-remote --strategy=TestRunner=remote",
+        "common:nala-remote --noremote_local_fallback"
       ],
       "group": "Remote machines",
       "name": "remote-only",
@@ -152,22 +164,22 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:local-tests --strategy=TestRunner=sandboxed"
+        "common:nala-local-tests --strategy=TestRunner=sandboxed"
       ],
       "group": "Remote machines",
       "name": "local-exceptions",
       "state": "on",
       "ticket": "",
       "value": null,
-      "what": "Adds the local-tests config, for a command whose tests must run on the CI machine. Name it after remote.",
+      "what": "Adds the nala-local-tests config, for a command whose tests must run on the CI machine. Name it after nala-remote.",
       "why": ""
     },
     {
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:remote --remote_timeout=10m",
-        "common:remote --grpc_keepalive_time=30s"
+        "common:nala-remote --remote_timeout=10m",
+        "common:nala-remote --grpc_keepalive_time=30s"
       ],
       "group": "Remote machines",
       "name": "remote-timeouts",
@@ -181,26 +193,55 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common --nosandbox_default_allow_network"
+        "common:nala-remote --remote_retries=10",
+        "common:nala-remote --remote_retry_max_delay=10s"
       ],
-      "group": "Sandbox",
-      "name": "no-network",
+      "group": "Remote machines",
+      "name": "remote-retries",
       "state": "on",
       "ticket": "",
-      "value": null,
-      "what": "Tests and build steps can't reach the network, unless a target is tagged requires-network.",
+      "value": "10",
+      "what": "Tries a remote call that failed this many more times, up to 10 seconds apart. Bazel's own 5 tries are over in a few seconds, less than a short outage lasts.",
       "why": ""
     },
     {
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --experimental_use_hermetic_linux_sandbox",
-        "common:ci --sandbox_add_mount_pair=/bin",
-        "common:ci --sandbox_add_mount_pair=/usr",
-        "common:ci --sandbox_add_mount_pair=/lib",
-        "common:ci --sandbox_add_mount_pair=/lib64",
-        "common:ci --sandbox_add_mount_pair=/etc"
+        "common:nala-remote --bes_upload_mode=fully_async"
+      ],
+      "group": "Remote machines",
+      "name": "results-in-background",
+      "state": "on",
+      "ticket": "",
+      "value": "fully_async",
+      "what": "Ends a command without waiting for its results page to be sent (--bes_backend). A CI step that ends right after can cut the page off, so check your pages after turning it on.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:nala-ci --nosandbox_default_allow_network"
+      ],
+      "group": "Sandbox",
+      "name": "no-network",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "In CI, tests and build steps can't reach the network, unless a target is tagged requires-network.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:nala-ci --experimental_use_hermetic_linux_sandbox",
+        "common:nala-ci --sandbox_add_mount_pair=/bin",
+        "common:nala-ci --sandbox_add_mount_pair=/usr",
+        "common:nala-ci --sandbox_add_mount_pair=/lib",
+        "common:nala-ci --sandbox_add_mount_pair=/lib64",
+        "common:nala-ci --sandbox_add_mount_pair=/etc"
       ],
       "group": "Sandbox",
       "name": "strict-sandbox",
@@ -214,7 +255,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --sandbox_base=/bazel-sandbox"
+        "common:nala-ci --sandbox_base=/bazel-sandbox"
       ],
       "group": "Sandbox",
       "name": "separate-sandbox-disk",
@@ -225,24 +266,24 @@
       "why": ""
     },
     {
-      "default": "on",
+      "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --noallow_analysis_cache_discard"
+        "common:nala-ci --noallow_analysis_cache_discard"
       ],
       "group": "Bazel's server",
       "name": "one-analysis",
       "state": "on",
       "ticket": "",
       "value": null,
-      "what": "Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again.",
+      "what": "Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again. bazel coverage after bazel test is such a command.",
       "why": ""
     },
     {
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --local_resources=cpu=2"
+        "common:nala-ci --local_resources=cpu=2"
       ],
       "group": "Bazel's server",
       "name": "core-limit",
@@ -256,7 +297,7 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:ci --http_timeout_scaling=2"
+        "common:nala-ci --http_timeout_scaling=2"
       ],
       "group": "Downloads",
       "name": "patient-downloads",
@@ -267,10 +308,39 @@
       "why": ""
     },
     {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:nala-ci --module_mirrors=https://bcr.cloudflaremirrors.com"
+      ],
+      "group": "Downloads",
+      "name": "download-mirror",
+      "state": "on",
+      "ticket": "",
+      "value": "https://bcr.cloudflaremirrors.com",
+      "what": "Downloads each Bazel module from this mirror first, and from its own address when the mirror doesn't have it.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:nala-remote --experimental_remote_downloader=grpc://127.0.0.1:1",
+        "common:nala-remote --experimental_remote_downloader_local_fallback"
+      ],
+      "group": "Downloads",
+      "name": "remote-downloads",
+      "state": "on",
+      "ticket": "",
+      "value": "grpc://127.0.0.1:1",
+      "what": "Has the remote cache's server at this address do the downloads, and does them here when it can't.",
+      "why": ""
+    },
+    {
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:ci --lockfile_mode=error"
+        "common:nala-ci --lockfile_mode=error"
       ],
       "group": "Downloads",
       "name": "locked-versions",
@@ -284,7 +354,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --test_timeout=180,300,900,3600"
+        "common:nala-ci --test_timeout=180,300,900,3600"
       ],
       "group": "Tests",
       "name": "time-limits",
@@ -298,7 +368,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --flaky_test_attempts=2"
+        "common:nala-ci --flaky_test_attempts=2"
       ],
       "group": "Tests",
       "name": "retries",
@@ -312,7 +382,7 @@
       "default": "off",
       "evidence": "",
       "flags": [
-        "common:ci --local_test_jobs=2"
+        "common:nala-ci --local_test_jobs=2"
       ],
       "group": "Tests",
       "name": "parallel-tests",
@@ -326,16 +396,16 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:full-run --nocache_test_results",
-        "common:full-run --keep_going",
-        "common:full-run --test_verbose_timeout_warnings"
+        "common:nala-full-run --nocache_test_results",
+        "common:nala-full-run --keep_going",
+        "common:nala-full-run --test_verbose_timeout_warnings"
       ],
       "group": "Tests",
       "name": "full-run",
       "state": "on",
       "ticket": "",
       "value": null,
-      "what": "Adds the full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.",
+      "what": "Adds the nala-full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.",
       "why": ""
     }
   ],

@@ -4,7 +4,8 @@ A new switch is one more entry here, and one more row in README.md.
 """
 
 # The named groups of flags (Bazel configs) the switches write into. A CI run picks one of ci-main
-# and ci-pr with --config; both start from ci. The others are added after it.
+# and ci-pr with --config; both start from ci. The others are added after it. In the file each name
+# has the project's config_prefix before it, "nala-" unless it chose another.
 CI = "ci"
 MAIN = "ci-main"
 PR = "ci-pr"
@@ -15,7 +16,7 @@ ALWAYS = ""
 
 def _switch(name, group, what, flags, on = True, value = None, needs_value = False, evidence = ""):
     # flags: (config, flag) pairs. {value} in a flag is the switch's value; a flag with {item} is
-    # written once for each part of a value with commas in it.
+    # written once for each part of a value with commas in it. {prefix} in what is the config_prefix.
     # needs_value: the switch takes a value and has no default one.
     return struct(
         name = name,
@@ -47,7 +48,14 @@ SWITCHES = [
         "Cache",
         "Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends.",
         [(CI, "--experimental_disk_cache_gc_max_size={value}"), (CI, "--experimental_disk_cache_gc_idle_delay=5s")],
-        value = "2G",
+        value = "10G",
+    ),
+    _switch(
+        "pr-starts-from-main",
+        "Cache",
+        "Writes a script that CI runs before a pull request's Bazel. It copies what main's disk cache has and the pull requests' lacks, so a pull request's first run doesn't build it all again. Nothing goes from a pull request to main. It does nothing for a remote cache.",
+        [],
+        on = False,
     ),
     _switch(
         "stable-keys",
@@ -102,7 +110,7 @@ SWITCHES = [
     _switch(
         "local-exceptions",
         "Remote machines",
-        "Adds the local-tests config, for a command whose tests must run on the CI machine. Name it after remote.",
+        "Adds the {prefix}local-tests config, for a command whose tests must run on the CI machine. Name it after {prefix}remote.",
         [(LOCAL_TESTS, "--strategy=TestRunner=sandboxed")],
     ),
     _switch(
@@ -113,10 +121,25 @@ SWITCHES = [
         value = "10m",
     ),
     _switch(
+        "remote-retries",
+        "Remote machines",
+        "Tries a remote call that failed this many more times, up to 10 seconds apart. Bazel's own 5 tries are over in a few seconds, less than a short outage lasts.",
+        [(REMOTE, "--remote_retries={value}"), (REMOTE, "--remote_retry_max_delay=10s")],
+        value = "10",
+    ),
+    _switch(
+        "results-in-background",
+        "Remote machines",
+        "Ends a command without waiting for its results page to be sent (--bes_backend). A CI step that ends right after can cut the page off, so check your pages after turning it on.",
+        [(REMOTE, "--bes_upload_mode={value}")],
+        on = False,
+        value = "fully_async",
+    ),
+    _switch(
         "no-network",
         "Sandbox",
-        "Tests and build steps can't reach the network, unless a target is tagged requires-network.",
-        [(ALWAYS, "--nosandbox_default_allow_network")],
+        "In CI, tests and build steps can't reach the network, unless a target is tagged requires-network.",
+        [(CI, "--nosandbox_default_allow_network")],
     ),
     _switch(
         "strict-sandbox",
@@ -137,8 +160,9 @@ SWITCHES = [
     _switch(
         "one-analysis",
         "Bazel's server",
-        "Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again.",
+        "Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again. bazel coverage after bazel test is such a command.",
         [(CI, "--noallow_analysis_cache_discard")],
+        on = False,
     ),
     _switch(
         "core-limit",
@@ -154,6 +178,22 @@ SWITCHES = [
         "Multiplies Bazel's download timeouts by this.",
         [(CI, "--http_timeout_scaling={value}")],
         value = "2",
+    ),
+    _switch(
+        "download-mirror",
+        "Downloads",
+        "Downloads each Bazel module from this mirror first, and from its own address when the mirror doesn't have it.",
+        [(CI, "--module_mirrors={value}")],
+        on = False,
+        value = "https://bcr.cloudflaremirrors.com",
+    ),
+    _switch(
+        "remote-downloads",
+        "Downloads",
+        "Has the remote cache's server at this address do the downloads, and does them here when it can't.",
+        [(REMOTE, "--experimental_remote_downloader={value}"), (REMOTE, "--experimental_remote_downloader_local_fallback")],
+        on = False,
+        needs_value = True,
     ),
     _switch(
         "locked-versions",
@@ -188,7 +228,7 @@ SWITCHES = [
     _switch(
         "full-run",
         "Tests",
-        "Adds the full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.",
+        "Adds the {prefix}full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.",
         [(FULL_RUN, "--nocache_test_results"), (FULL_RUN, "--keep_going"), (FULL_RUN, "--test_verbose_timeout_warnings")],
     ),
 ]
