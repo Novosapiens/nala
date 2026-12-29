@@ -1,4 +1,4 @@
-"""bazel_switches: writes a project's Bazel flags from switches, and the list of them."""
+"""nala: writes a project's Bazel flags from switches, and the list of them."""
 
 load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
@@ -23,7 +23,7 @@ def off(why = "", ticket = ""):
     """
     return setting("off", why = why, ticket = ticket)
 
-def bazel_switches(name, settings = {}, **kwargs):
+def nala(name, settings = {}, **kwargs):
     """Writes <name>.bazelrc, <name>.md and <name>.json in the calling package.
 
     `bazel run :<name>.update` writes them, and a test fails when one is out of date.
@@ -36,7 +36,7 @@ def bazel_switches(name, settings = {}, **kwargs):
     """
     wrong = problems(settings)
     if wrong:
-        fail("bazel_switches(name = \"%s\"):\n  - %s" % (name, "\n  - ".join(wrong)))
+        fail("nala(name = \"%s\"):\n  - %s" % (name, "\n  - ".join(wrong)))
     update = "//%s:%s.update" % (native.package_name(), name)
     resolved = resolve(settings)
     files = {

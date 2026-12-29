@@ -1,4 +1,4 @@
-# Written by bazel_switches: don't edit it. To change it, edit the switches
+# Written by nala: don't edit it. To change it, edit the switches
 # in the BUILD file and run: bazel run //:everything.update
 
 # A CI run names ci-main or ci-pr. Both start from ci.
@@ -14,8 +14,8 @@ common:ci-main --remote_upload_local_results
 common:ci-pr --noremote_upload_local_results
 
 # disk-cache: Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this.
-common:ci-main --disk_cache=/tmp/bazel-switches-everything/main
-common:ci-pr --disk_cache=/tmp/bazel-switches-everything/pr
+common:ci-main --disk_cache=/tmp/nala-everything/main
+common:ci-pr --disk_cache=/tmp/nala-everything/pr
 common:remote --disk_cache=
 
 # disk-cache-limit: Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends.

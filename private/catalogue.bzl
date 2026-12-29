@@ -40,7 +40,7 @@ SWITCHES = [
         "Cache",
         "Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this.",
         [(MAIN, "--disk_cache={value}/main"), (PR, "--disk_cache={value}/pr"), (REMOTE, "--disk_cache=")],
-        value = "~/.cache/bazel-switches",
+        value = "~/.cache/nala",
     ),
     _switch(
         "disk-cache-limit",

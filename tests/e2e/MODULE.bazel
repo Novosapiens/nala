@@ -1,10 +1,10 @@
-"""A project that uses bazel_switches from the folder above."""
+"""A project that uses nala from the folder above."""
 
-module(name = "bazel_switches_e2e")
+module(name = "nala_e2e")
 
 bazel_dep(name = "rules_shell", version = "0.10.0")
-bazel_dep(name = "bazel_switches", version = "0.1.0")
+bazel_dep(name = "nala", version = "0.2.0")
 local_path_override(
-    module_name = "bazel_switches",
+    module_name = "nala",
     path = "../..",
 )

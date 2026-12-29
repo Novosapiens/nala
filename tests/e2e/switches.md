@@ -1,11 +1,11 @@
 # Bazel switches
 
-<!-- Written by bazel_switches: don't edit it. To change it, edit the switches in the BUILD file and run: bazel run //:switches.update -->
+<!-- Written by nala: don't edit it. To change it, edit the switches in the BUILD file and run: bazel run //:switches.update -->
 
 | Switch | State | Value | What it does | Why, and what is known |
 |---|---|---|---|---|
 | `main-writes-cache` | on |  | Runs on the main branch fill the remote cache; pull requests only read it, so code that isn't merged can't put a result where main's runs take theirs. |  |
-| `disk-cache` | on | `/tmp/bazel-switches-e2e` | Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this. |  |
+| `disk-cache` | on | `/tmp/nala-e2e` | Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this. |  |
 | `disk-cache-limit` | on | `2G` | Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends. |  |
 | `stable-keys` | on |  | Keeps the machine's own PATH, and the date and commit, out of every result, so two machines can share one. |  |
 | `image-in-key` | off |  | Gives each test this environment variable. Set it to the CI image's digest and a new image reruns the tests. |  |

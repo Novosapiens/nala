@@ -19,15 +19,15 @@
       "default": "on",
       "evidence": "",
       "flags": [
-        "common:ci-main --disk_cache=/tmp/bazel-switches-e2e/main",
-        "common:ci-pr --disk_cache=/tmp/bazel-switches-e2e/pr",
+        "common:ci-main --disk_cache=/tmp/nala-e2e/main",
+        "common:ci-pr --disk_cache=/tmp/nala-e2e/pr",
         "common:remote --disk_cache="
       ],
       "group": "Cache",
       "name": "disk-cache",
       "state": "on",
       "ticket": "",
-      "value": "/tmp/bazel-switches-e2e",
+      "value": "/tmp/nala-e2e",
       "what": "Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this.",
       "why": ""
     },

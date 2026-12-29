@@ -1,4 +1,4 @@
-# bazel_switches
+# Nala
 
 Settings that make Bazel faster and its results safer to reuse in CI, each one a switch you can turn on or off.
 
@@ -6,27 +6,27 @@ You choose the switches in a BUILD file.
 The module writes the Bazel flags for them, and a list that says what each switch does, whether it is on, and why you turned one off.
 So when a setting causes trouble, you can turn off that one, note the reason, and come back to it.
 
-Version 0.1.0 has 23 switches. All of them are plain Bazel flags; [what comes next](#not-built-yet) needs more than flags.
+Version 0.2.0 has 23 switches. All of them are plain Bazel flags; [what comes next](#not-built-yet) needs more than flags.
 
 ## Use it in your repo
 
 `MODULE.bazel`:
 
 ```starlark
-bazel_dep(name = "bazel_switches", version = "0.1.0", dev_dependency = True)
+bazel_dep(name = "nala", version = "0.2.0", dev_dependency = True)
 git_override(  # it isn't on the Bazel Central Registry
-    module_name = "bazel_switches",
-    remote = "https://github.com/Novosapiens/bazel-switches.git",
-    tag = "v0.1.0",
+    module_name = "nala",
+    remote = "https://github.com/Novosapiens/nala.git",
+    tag = "v0.2.0",
 )
 ```
 
 `tools/BUILD.bazel`:
 
 ```starlark
-load("@bazel_switches//:defs.bzl", "bazel_switches", "off", "on")
+load("@nala//:defs.bzl", "nala", "off", "on")
 
-bazel_switches(
+nala(
     name = "switches",
     settings = {
         "disk-cache": "/var/cache/bazel",
@@ -96,7 +96,7 @@ After a change, run the update again. A test fails while the files are out of da
 | Switch | Default | What it does |
 |---|---|---|
 | `main-writes-cache` | on | Runs on main fill the remote cache; pull requests only read it, so unmerged code can't put a result where main's runs take theirs |
-| `disk-cache` | on, `~/.cache/bazel-switches` | Keeps results in a folder, one for main and one for pull requests. CI must keep the folder between runs. Off with `--config=remote` |
+| `disk-cache` | on, `~/.cache/nala` | Keeps results in a folder, one for main and one for pull requests. CI must keep the folder between runs. Off with `--config=remote` |
 | `disk-cache-limit` | on, `2G` | Deletes the results used longest ago once the disk cache is over this size |
 | `stable-keys` | on | Keeps the machine's PATH, the date and the commit out of every result, so two machines can share one |
 | `image-in-key` | off, needs a value | Gives each test this environment variable. Set it to the CI image's digest and a new image reruns the tests |

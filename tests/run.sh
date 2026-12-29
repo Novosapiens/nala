@@ -54,7 +54,7 @@ files() {
 }
 
 cache() {
-  local cache=/tmp/bazel-switches-e2e
+  local cache=/tmp/nala-e2e
   cd tests/e2e
   rm -rf "${cache}"
   # Each run starts clean, so a result can only come from the disk cache.

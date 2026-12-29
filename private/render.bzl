@@ -71,7 +71,7 @@ def resolve(settings):
     return out
 
 def _header(update):
-    return ["Written by bazel_switches: don't edit it. To change it, edit the switches", "in the BUILD file and run: bazel run %s" % update]
+    return ["Written by nala: don't edit it. To change it, edit the switches", "in the BUILD file and run: bazel run %s" % update]
 
 def bazelrc(resolved, update):
     lines = ["# " + line for line in _header(update)]

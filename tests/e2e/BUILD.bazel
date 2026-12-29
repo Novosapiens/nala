@@ -1,10 +1,10 @@
-load("@bazel_switches//:defs.bzl", "bazel_switches", "on")
+load("@nala//:defs.bzl", "nala", "on")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
-bazel_switches(
+nala(
     name = "switches",
     settings = {
-        "disk-cache": "/tmp/bazel-switches-e2e",
+        "disk-cache": "/tmp/nala-e2e",
         "remote-jobs": on("5", why = "the plan's limit"),
     },
 )
@@ -21,12 +21,12 @@ sh_test(
 )
 
 # Every switch on, so tests/run.sh sees that Bazel takes each one's flags.
-bazel_switches(
+nala(
     name = "everything",
     settings = {
         "compression": on(),
         "core-limit": "2",
-        "disk-cache": "/tmp/bazel-switches-everything",
+        "disk-cache": "/tmp/nala-everything",
         "image-in-key": "CI_IMAGE",
         "parallel-tests": "2",
         "remote-jobs": "5",
