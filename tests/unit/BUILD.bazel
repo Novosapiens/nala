@@ -1,0 +1,3 @@
+load(":render_test.bzl", "render_tests")
+
+render_tests(name = "render")

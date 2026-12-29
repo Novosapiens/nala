@@ -1,0 +1,2 @@
+# A project of its own, which tests/run.sh runs Bazel in.
+tests/e2e

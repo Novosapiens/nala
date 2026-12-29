@@ -1,0 +1,343 @@
+{
+  "switches": [
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:ci-main --remote_upload_local_results",
+        "common:ci-pr --noremote_upload_local_results"
+      ],
+      "group": "Cache",
+      "name": "main-writes-cache",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Runs on the main branch fill the remote cache; pull requests only read it, so code that isn't merged can't put a result where main's runs take theirs.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:ci-main --disk_cache=/tmp/bazel-switches-everything/main",
+        "common:ci-pr --disk_cache=/tmp/bazel-switches-everything/pr",
+        "common:remote --disk_cache="
+      ],
+      "group": "Cache",
+      "name": "disk-cache",
+      "state": "on",
+      "ticket": "",
+      "value": "/tmp/bazel-switches-everything",
+      "what": "Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:ci --experimental_disk_cache_gc_max_size=2G",
+        "common:ci --experimental_disk_cache_gc_idle_delay=5s"
+      ],
+      "group": "Cache",
+      "name": "disk-cache-limit",
+      "state": "on",
+      "ticket": "",
+      "value": "2G",
+      "what": "Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common --incompatible_strict_action_env",
+        "common --nostamp"
+      ],
+      "group": "Cache",
+      "name": "stable-keys",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Keeps the machine's own PATH, and the date and commit, out of every result, so two machines can share one.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --test_env=CI_IMAGE"
+      ],
+      "group": "Cache",
+      "name": "image-in-key",
+      "state": "on",
+      "ticket": "",
+      "value": "CI_IMAGE",
+      "what": "Gives each test this environment variable. Set it to the CI image's digest and a new image reruns the tests.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:remote --remote_download_outputs=minimal",
+        "common:remote --remote_download_regex=.*/testlogs/.*/test[.]xml$"
+      ],
+      "group": "Cache",
+      "name": "fetch-less",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Leaves results on the remote machines and downloads only each test's report (test.xml).",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "Measured over 2 hours on one project with BuildBuddy, 2026-12-24: downloads were 62% of their raw size without it and 65% with it.",
+      "flags": [
+        "common:remote --remote_cache_compression"
+      ],
+      "group": "Cache",
+      "name": "compression",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Compresses what goes to and from the remote cache. The cache must support zstd.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:remote --remote_executor=grpc://127.0.0.1:1"
+      ],
+      "group": "Remote machines",
+      "name": "remote-run",
+      "state": "on",
+      "ticket": "",
+      "value": "grpc://127.0.0.1:1",
+      "what": "Runs the work on remote machines, such as BuildBuddy's, at this address.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:remote --jobs=5"
+      ],
+      "group": "Remote machines",
+      "name": "remote-jobs",
+      "state": "on",
+      "ticket": "",
+      "value": "5",
+      "what": "How many pieces of work go to the remote machines at once.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:remote --spawn_strategy=remote",
+        "common:remote --strategy=TestRunner=remote",
+        "common:remote --noremote_local_fallback"
+      ],
+      "group": "Remote machines",
+      "name": "remote-only",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Fails work the remote machines can't run, instead of quietly running it on the CI machine.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:local-tests --strategy=TestRunner=sandboxed"
+      ],
+      "group": "Remote machines",
+      "name": "local-exceptions",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Adds the local-tests config, for a command whose tests must run on the CI machine. Name it after remote.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:remote --remote_timeout=10m",
+        "common:remote --grpc_keepalive_time=30s"
+      ],
+      "group": "Remote machines",
+      "name": "remote-timeouts",
+      "state": "on",
+      "ticket": "",
+      "value": "10m",
+      "what": "Gives up on a remote call after this long, and keeps an idle connection open.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common --nosandbox_default_allow_network"
+      ],
+      "group": "Sandbox",
+      "name": "no-network",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Tests and build steps can't reach the network, unless a target is tagged requires-network.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --experimental_use_hermetic_linux_sandbox",
+        "common:ci --sandbox_add_mount_pair=/bin",
+        "common:ci --sandbox_add_mount_pair=/usr",
+        "common:ci --sandbox_add_mount_pair=/lib",
+        "common:ci --sandbox_add_mount_pair=/lib64",
+        "common:ci --sandbox_add_mount_pair=/etc"
+      ],
+      "group": "Sandbox",
+      "name": "strict-sandbox",
+      "state": "on",
+      "ticket": "",
+      "value": "/bin,/usr,/lib,/lib64,/etc",
+      "what": "On Linux, a test sees the files it declares and these system folders, nothing else. Turn on separate-sandbox-disk with it. Leave out /lib64 on arm64 machines that have none: Bazel stops on a missing folder.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --sandbox_base=/bazel-sandbox"
+      ],
+      "group": "Sandbox",
+      "name": "separate-sandbox-disk",
+      "state": "on",
+      "ticket": "",
+      "value": "/bazel-sandbox",
+      "what": "Puts the sandbox in this folder, which must be on another disk than the build, such as a temporary one (tmpfs) mounted for it; not /dev/shm, which Bazel mounts itself. strict-sandbox then copies files instead of linking them; on one disk its links make Bazel fail with \"modified during execution\".",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:ci --noallow_analysis_cache_discard"
+      ],
+      "group": "Bazel's server",
+      "name": "one-analysis",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --local_resources=cpu=2"
+      ],
+      "group": "Bazel's server",
+      "name": "core-limit",
+      "state": "on",
+      "ticket": "",
+      "value": "2",
+      "what": "Uses this many cores of a CI machine that other jobs share.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:ci --http_timeout_scaling=2"
+      ],
+      "group": "Downloads",
+      "name": "patient-downloads",
+      "state": "on",
+      "ticket": "",
+      "value": "2",
+      "what": "Multiplies Bazel's download timeouts by this.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:ci --lockfile_mode=error"
+      ],
+      "group": "Downloads",
+      "name": "locked-versions",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Fails when MODULE.bazel.lock is out of date, so CI never builds with versions nobody committed. Write the file with a full bazel test //..., as a smaller command leaves entries out.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --test_timeout=180,300,900,3600"
+      ],
+      "group": "Tests",
+      "name": "time-limits",
+      "state": "on",
+      "ticket": "",
+      "value": "180,300,900,3600",
+      "what": "Seconds a short, moderate, long and eternal test may run, such as 180,300,900,3600.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --flaky_test_attempts=2"
+      ],
+      "group": "Tests",
+      "name": "retries",
+      "state": "on",
+      "ticket": "",
+      "value": "2",
+      "what": "How many times a failing test runs before it counts as failed. A retry can hide a flaky test.",
+      "why": ""
+    },
+    {
+      "default": "off",
+      "evidence": "",
+      "flags": [
+        "common:ci --local_test_jobs=2"
+      ],
+      "group": "Tests",
+      "name": "parallel-tests",
+      "state": "on",
+      "ticket": "",
+      "value": "2",
+      "what": "How many tests run at once on the CI machine.",
+      "why": ""
+    },
+    {
+      "default": "on",
+      "evidence": "",
+      "flags": [
+        "common:full-run --nocache_test_results",
+        "common:full-run --keep_going",
+        "common:full-run --test_verbose_timeout_warnings"
+      ],
+      "group": "Tests",
+      "name": "full-run",
+      "state": "on",
+      "ticket": "",
+      "value": null,
+      "what": "Adds the full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.",
+      "why": ""
+    }
+  ],
+  "version": 1
+}

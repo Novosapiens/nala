@@ -1,0 +1,95 @@
+# Written by bazel_switches: don't edit it. To change it, edit the switches
+# in the BUILD file and run: bazel run //:everything.update
+
+# A CI run names ci-main or ci-pr. Both start from ci.
+common:ci-main --config=ci
+common:ci-pr --config=ci
+common:ci --announce_rc
+common:remote --announce_rc
+common:local-tests --announce_rc
+common:full-run --announce_rc
+
+# main-writes-cache: Runs on the main branch fill the remote cache; pull requests only read it, so code that isn't merged can't put a result where main's runs take theirs.
+common:ci-main --remote_upload_local_results
+common:ci-pr --noremote_upload_local_results
+
+# disk-cache: Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this.
+common:ci-main --disk_cache=/tmp/bazel-switches-everything/main
+common:ci-pr --disk_cache=/tmp/bazel-switches-everything/pr
+common:remote --disk_cache=
+
+# disk-cache-limit: Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends.
+common:ci --experimental_disk_cache_gc_max_size=2G
+common:ci --experimental_disk_cache_gc_idle_delay=5s
+
+# stable-keys: Keeps the machine's own PATH, and the date and commit, out of every result, so two machines can share one.
+common --incompatible_strict_action_env
+common --nostamp
+
+# image-in-key: Gives each test this environment variable. Set it to the CI image's digest and a new image reruns the tests.
+common:ci --test_env=CI_IMAGE
+
+# fetch-less: Leaves results on the remote machines and downloads only each test's report (test.xml).
+common:remote --remote_download_outputs=minimal
+common:remote --remote_download_regex=.*/testlogs/.*/test[.]xml$
+
+# compression: Compresses what goes to and from the remote cache. The cache must support zstd.
+common:remote --remote_cache_compression
+
+# remote-run: Runs the work on remote machines, such as BuildBuddy's, at this address.
+common:remote --remote_executor=grpc://127.0.0.1:1
+
+# remote-jobs: How many pieces of work go to the remote machines at once.
+common:remote --jobs=5
+
+# remote-only: Fails work the remote machines can't run, instead of quietly running it on the CI machine.
+common:remote --spawn_strategy=remote
+common:remote --strategy=TestRunner=remote
+common:remote --noremote_local_fallback
+
+# local-exceptions: Adds the local-tests config, for a command whose tests must run on the CI machine. Name it after remote.
+common:local-tests --strategy=TestRunner=sandboxed
+
+# remote-timeouts: Gives up on a remote call after this long, and keeps an idle connection open.
+common:remote --remote_timeout=10m
+common:remote --grpc_keepalive_time=30s
+
+# no-network: Tests and build steps can't reach the network, unless a target is tagged requires-network.
+common --nosandbox_default_allow_network
+
+# strict-sandbox: On Linux, a test sees the files it declares and these system folders, nothing else. Turn on separate-sandbox-disk with it. Leave out /lib64 on arm64 machines that have none: Bazel stops on a missing folder.
+common:ci --experimental_use_hermetic_linux_sandbox
+common:ci --sandbox_add_mount_pair=/bin
+common:ci --sandbox_add_mount_pair=/usr
+common:ci --sandbox_add_mount_pair=/lib
+common:ci --sandbox_add_mount_pair=/lib64
+common:ci --sandbox_add_mount_pair=/etc
+
+# separate-sandbox-disk: Puts the sandbox in this folder, which must be on another disk than the build, such as a temporary one (tmpfs) mounted for it; not /dev/shm, which Bazel mounts itself. strict-sandbox then copies files instead of linking them; on one disk its links make Bazel fail with "modified during execution".
+common:ci --sandbox_base=/bazel-sandbox
+
+# one-analysis: Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again.
+common:ci --noallow_analysis_cache_discard
+
+# core-limit: Uses this many cores of a CI machine that other jobs share.
+common:ci --local_resources=cpu=2
+
+# patient-downloads: Multiplies Bazel's download timeouts by this.
+common:ci --http_timeout_scaling=2
+
+# locked-versions: Fails when MODULE.bazel.lock is out of date, so CI never builds with versions nobody committed. Write the file with a full bazel test //..., as a smaller command leaves entries out.
+common:ci --lockfile_mode=error
+
+# time-limits: Seconds a short, moderate, long and eternal test may run, such as 180,300,900,3600.
+common:ci --test_timeout=180,300,900,3600
+
+# retries: How many times a failing test runs before it counts as failed. A retry can hide a flaky test.
+common:ci --flaky_test_attempts=2
+
+# parallel-tests: How many tests run at once on the CI machine.
+common:ci --local_test_jobs=2
+
+# full-run: Adds the full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.
+common:full-run --nocache_test_results
+common:full-run --keep_going
+common:full-run --test_verbose_timeout_warnings

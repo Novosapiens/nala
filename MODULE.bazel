@@ -1,0 +1,10 @@
+"""Bazel speed and safety settings, each one a switch that says what it does and why it is off."""
+
+module(
+    name = "bazel_switches",
+    version = "0.1.0",
+    bazel_compatibility = [">=8.0.0"],
+)
+
+bazel_dep(name = "bazel_lib", version = "3.8.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")

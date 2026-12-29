@@ -1,0 +1,2 @@
+import %workspace%/switches.bazelrc
+test --test_output=errors

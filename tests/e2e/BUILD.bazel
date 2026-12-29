@@ -1,0 +1,39 @@
+load("@bazel_switches//:defs.bzl", "bazel_switches", "on")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+bazel_switches(
+    name = "switches",
+    settings = {
+        "disk-cache": "/tmp/bazel-switches-e2e",
+        "remote-jobs": on("5", why = "the plan's limit"),
+    },
+)
+
+sh_test(
+    name = "passes_test",
+    srcs = ["passes_test.sh"],
+)
+
+# Passes when it can't reach the network.
+sh_test(
+    name = "no_network_test",
+    srcs = ["no_network_test.sh"],
+)
+
+# Every switch on, so tests/run.sh sees that Bazel takes each one's flags.
+bazel_switches(
+    name = "everything",
+    settings = {
+        "compression": on(),
+        "core-limit": "2",
+        "disk-cache": "/tmp/bazel-switches-everything",
+        "image-in-key": "CI_IMAGE",
+        "parallel-tests": "2",
+        "remote-jobs": "5",
+        "remote-run": "grpc://127.0.0.1:1",
+        "retries": on(),
+        "separate-sandbox-disk": "/bazel-sandbox",
+        "strict-sandbox": on(),
+        "time-limits": "180,300,900,3600",
+    },
+)

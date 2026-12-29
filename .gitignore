@@ -1,0 +1,5 @@
+bazel-*
+user.bazelrc
+.vscode/
+.DS_Store
+dagger.lock
