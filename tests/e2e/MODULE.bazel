@@ -3,7 +3,7 @@
 module(name = "nala_e2e")
 
 bazel_dep(name = "rules_shell", version = "0.10.0")
-bazel_dep(name = "nala", version = "0.2.0")
+bazel_dep(name = "nala", version = "0.3.0")
 local_path_override(
     module_name = "nala",
     path = "../..",

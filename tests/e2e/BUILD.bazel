@@ -5,6 +5,8 @@ nala(
     name = "switches",
     settings = {
         "disk-cache": "/tmp/nala-e2e",
+        "one-analysis": on(),
+        "pr-starts-from-main": on(),
         "remote-jobs": on("5", why = "the plan's limit"),
     },
 )
@@ -14,7 +16,7 @@ sh_test(
     srcs = ["passes_test.sh"],
 )
 
-# Passes when it can't reach the network.
+# Passes when it can't reach the network, as in a CI run.
 sh_test(
     name = "no_network_test",
     srcs = ["no_network_test.sh"],
@@ -27,10 +29,15 @@ nala(
         "compression": on(),
         "core-limit": "2",
         "disk-cache": "/tmp/nala-everything",
+        "download-mirror": on(),
         "image-in-key": "CI_IMAGE",
+        "one-analysis": on(),
         "parallel-tests": "2",
+        "pr-starts-from-main": on(),
+        "remote-downloads": "grpc://127.0.0.1:1",
         "remote-jobs": "5",
         "remote-run": "grpc://127.0.0.1:1",
+        "results-in-background": on(),
         "retries": on(),
         "separate-sandbox-disk": "/bazel-sandbox",
         "strict-sandbox": on(),

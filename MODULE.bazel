@@ -2,9 +2,11 @@
 
 module(
     name = "nala",
-    version = "0.2.0",
+    version = "0.3.0",
     bazel_compatibility = [">=8.0.0"],
 )
 
-bazel_dep(name = "bazel_lib", version = "3.8.0")
-bazel_dep(name = "bazel_skylib", version = "1.9.2")
+# The oldest versions that work, not the newest: Bazel gives a project one version of each module, so
+# a newer one here would raise the project's own.
+bazel_dep(name = "bazel_lib", version = "3.0.0")
+bazel_dep(name = "bazel_skylib", version = "1.8.2")

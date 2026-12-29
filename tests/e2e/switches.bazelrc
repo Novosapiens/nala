@@ -1,26 +1,28 @@
 # Written by nala: don't edit it. To change it, edit the switches
 # in the BUILD file and run: bazel run //:switches.update
 
-# A CI run names ci-main or ci-pr. Both start from ci.
-common:ci-main --config=ci
-common:ci-pr --config=ci
-common:ci --announce_rc
-common:remote --announce_rc
-common:local-tests --announce_rc
-common:full-run --announce_rc
+# A CI run names nala-ci-main or nala-ci-pr. Both start from nala-ci.
+common:nala-ci-main --config=nala-ci
+common:nala-ci-pr --config=nala-ci
+common:nala-ci --announce_rc
+common:nala-remote --announce_rc
+common:nala-local-tests --announce_rc
+common:nala-full-run --announce_rc
 
 # main-writes-cache: Runs on the main branch fill the remote cache; pull requests only read it, so code that isn't merged can't put a result where main's runs take theirs.
-common:ci-main --remote_upload_local_results
-common:ci-pr --noremote_upload_local_results
+common:nala-ci-main --remote_upload_local_results
+common:nala-ci-pr --noremote_upload_local_results
 
 # disk-cache: Keeps results in a folder on the CI machine, one for main and one for pull requests. Off in the remote config, where the remote cache does this.
-common:ci-main --disk_cache=/tmp/nala-e2e/main
-common:ci-pr --disk_cache=/tmp/nala-e2e/pr
-common:remote --disk_cache=
+common:nala-ci-main --disk_cache=/tmp/nala-e2e/main
+common:nala-ci-pr --disk_cache=/tmp/nala-e2e/pr
+common:nala-remote --disk_cache=
 
 # disk-cache-limit: Deletes the results used longest ago once the disk cache is over this size, 5 seconds after a command ends.
-common:ci --experimental_disk_cache_gc_max_size=2G
-common:ci --experimental_disk_cache_gc_idle_delay=5s
+common:nala-ci --experimental_disk_cache_gc_max_size=10G
+common:nala-ci --experimental_disk_cache_gc_idle_delay=5s
+
+# pr-starts-from-main: Writes a script that CI runs before a pull request's Bazel. It copies what main's disk cache has and the pull requests' lacks, so a pull request's first run doesn't build it all again. Nothing goes from a pull request to main. It does nothing for a remote cache.
 
 # stable-keys: Keeps the machine's own PATH, and the date and commit, out of every result, so two machines can share one.
 common --incompatible_strict_action_env
@@ -29,45 +31,55 @@ common --nostamp
 # image-in-key: off
 
 # fetch-less: Leaves results on the remote machines and downloads only each test's report (test.xml).
-common:remote --remote_download_outputs=minimal
-common:remote --remote_download_regex=.*/testlogs/.*/test[.]xml$
+common:nala-remote --remote_download_outputs=minimal
+common:nala-remote --remote_download_regex=.*/testlogs/.*/test[.]xml$
 
 # compression: off
 
 # remote-run: off
 
 # remote-jobs: How many pieces of work go to the remote machines at once.
-common:remote --jobs=5
+common:nala-remote --jobs=5
 
 # remote-only: Fails work the remote machines can't run, instead of quietly running it on the CI machine.
-common:remote --spawn_strategy=remote
-common:remote --strategy=TestRunner=remote
-common:remote --noremote_local_fallback
+common:nala-remote --spawn_strategy=remote
+common:nala-remote --strategy=TestRunner=remote
+common:nala-remote --noremote_local_fallback
 
-# local-exceptions: Adds the local-tests config, for a command whose tests must run on the CI machine. Name it after remote.
-common:local-tests --strategy=TestRunner=sandboxed
+# local-exceptions: Adds the nala-local-tests config, for a command whose tests must run on the CI machine. Name it after nala-remote.
+common:nala-local-tests --strategy=TestRunner=sandboxed
 
 # remote-timeouts: Gives up on a remote call after this long, and keeps an idle connection open.
-common:remote --remote_timeout=10m
-common:remote --grpc_keepalive_time=30s
+common:nala-remote --remote_timeout=10m
+common:nala-remote --grpc_keepalive_time=30s
 
-# no-network: Tests and build steps can't reach the network, unless a target is tagged requires-network.
-common --nosandbox_default_allow_network
+# remote-retries: Tries a remote call that failed this many more times, up to 10 seconds apart. Bazel's own 5 tries are over in a few seconds, less than a short outage lasts.
+common:nala-remote --remote_retries=10
+common:nala-remote --remote_retry_max_delay=10s
+
+# results-in-background: off
+
+# no-network: In CI, tests and build steps can't reach the network, unless a target is tagged requires-network.
+common:nala-ci --nosandbox_default_allow_network
 
 # strict-sandbox: off
 
 # separate-sandbox-disk: off
 
-# one-analysis: Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again.
-common:ci --noallow_analysis_cache_discard
+# one-analysis: Stops when a command's flags differ from the one before, which would make Bazel plan the whole build again. bazel coverage after bazel test is such a command.
+common:nala-ci --noallow_analysis_cache_discard
 
 # core-limit: off
 
 # patient-downloads: Multiplies Bazel's download timeouts by this.
-common:ci --http_timeout_scaling=2
+common:nala-ci --http_timeout_scaling=2
+
+# download-mirror: off
+
+# remote-downloads: off
 
 # locked-versions: Fails when MODULE.bazel.lock is out of date, so CI never builds with versions nobody committed. Write the file with a full bazel test //..., as a smaller command leaves entries out.
-common:ci --lockfile_mode=error
+common:nala-ci --lockfile_mode=error
 
 # time-limits: off
 
@@ -75,7 +87,7 @@ common:ci --lockfile_mode=error
 
 # parallel-tests: off
 
-# full-run: Adds the full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.
-common:full-run --nocache_test_results
-common:full-run --keep_going
-common:full-run --test_verbose_timeout_warnings
+# full-run: Adds the nala-full-run config, for a nightly run: every test runs again, past failures, and Bazel names each one whose time limit is far too long.
+common:nala-full-run --nocache_test_results
+common:nala-full-run --keep_going
+common:nala-full-run --test_verbose_timeout_warnings
